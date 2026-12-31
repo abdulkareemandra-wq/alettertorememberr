@@ -1,0 +1,130 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Letter to Remember</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#2f5d46;--y:#e8c766;--c:#f7f1de}*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 'Plus Jakarta Sans',sans-serif;color:#24382d;background:radial-gradient(circle at 10% 0,#f3e3a8,transparent 45%),radial-gradient(circle at 100% 70%,#b9d3bd,transparent 50%),var(--c);background-attachment:fixed;min-height:100vh}
+header,main,footer{max-width:760px;margin:auto;padding:16px}header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header span{flex:1}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--g);border:3px solid var(--y);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:600;overflow:hidden}
+h1,h2,h3{font-family:Fraunces,serif;line-height:1.2;color:var(--g)}h1{font-size:clamp(2.2rem,9vw,4rem);margin:32px 0 8px}
+.glass{background:#ffffff80;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #fff;border-radius:20px;box-shadow:0 8px 30px #2f5d4620;padding:20px;margin:14px 0;animation:in .5s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+button,.btn{font:600 14px 'Plus Jakarta Sans';padding:11px 18px;border-radius:99px;border:1px solid var(--g);background:var(--g);color:#fff;cursor:pointer;margin:4px 4px 4px 0;text-decoration:none;display:inline-block}
+.alt{background:transparent;color:var(--g)}button:disabled{opacity:.45}
+input,select,textarea{width:100%;padding:11px;border-radius:12px;border:1px solid #2f5d4640;background:#fffc;font:inherit}textarea{min-height:110px}label{display:block;font-weight:600;margin-top:14px}
+small{display:block;font-weight:400;opacity:.75}progress{width:100%;accent-color:var(--g)}p.t{white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #0002;padding:6px;text-align:left;vertical-align:top}
+footer{text-align:center;font-size:13px;padding-bottom:32px}
+@media print{header,footer,button,.no{display:none}body{background:#fff}.glass{box-shadow:none;animation:none}.scroll{overflow:visible}}
+</style></head><body>
+<header><div class="logo" id="logo1">SMP</div><div class="logo" id="logo2">OSIS</div><span><b>OSIS SMP Al-Chasanah</b></span><a href="#/">Beranda</a></header>
+<main id="m">Memuat…</main>
+<footer><h3>A Letter to Remember</h3>“Not every moment lasts forever, but some words can stay.”<br>OSIS SMP Al-Chasanah<br>Tahun Pelajaran 2026/2027</footer>
+<script>
+// ISI DUA NILAI INI (Supabase: Project Settings > API)
+const URL_DB='https://GANTI.supabase.co', KEY='GANTI_ANON_KEY';
+// Logo resmi: taruh file di folder yang sama lalu isi, mis. 'sekolah.png'
+const LOGO={logo1:'',logo2:''};
+for(const k in LOGO)if(LOGO[k])document.getElementById(k).innerHTML=`<img src="${LOGO[k]}" width="42" alt="">`;
+
+const m=document.getElementById('m'),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F=[['apresiasi','Apresiasi Positif','Apa hal positif, kelebihan, atau kontribusi dari orang tersebut yang kamu apresiasi selama ini?','Tuliskan hal baik dari kepribadian, sikap, tanggung jawab, maupun kontribusinya.'],
+['harapan','Harapan di Semester 2','Apa harapanmu untuk orang tersebut dan perkembangan OSIS di semester 2?','Tuliskan harapan yang membangun.'],
+['kesan','Kesan dan Pesan','Adakah kesan, pesan, kritik, atau saran yang ingin kamu sampaikan?','Sampaikan secara jujur, sopan, dan membangun.'],
+['cerita','Cerita yang Membekas','Adakah pengalaman sederhana bersama orang tersebut yang masih kamu ingat?','Hal sederhana yang berarti juga boleh diceritakan.']];
+let info,token=sessionStorage.t,adm=sessionStorage.a,timer;
+async function rpc(fn,args={}){
+ const r=await fetch(URL_DB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+ const d=await r.json();if(!r.ok||d?.error)throw Error(d.error||d.message);return d}
+const fail=e=>alert(e.message||'Gagal terhubung. Coba lagi.');
+const card=h=>`<section class="glass">${h}</section>`;
+
+function home(){m.innerHTML=`<h1>A Letter to Remember</h1><p><i>Every appreciation has a meaning. Every memory deserves to be remembered.</i></p>
+${info.announcement?card(esc(info.announcement)):''}
+${card(`<p>A Letter to Remember merupakan ruang sederhana untuk menyampaikan hal-hal yang mungkin belum sempat diungkapkan selama menjalani perjalanan bersama OSIS SMP Al-Chasanah.</p><p>Melalui program ini, setiap anggota diberikan kesempatan untuk menyampaikan apresiasi, harapan, kesan, pesan, dan cerita yang masih membekas kepada satu sama lain.</p><p>Karena terkadang, sebuah kalimat sederhana dapat menjadi sesuatu yang berarti bagi seseorang.</p><p><b>Dua arah pesan:</b> Anggota OSIS kepada Tim Inti, dan Tim Inti kepada anggota OSIS.</p>`)}
+<a class="btn" href="#/tulis">Mulai menulis</a>${info.open?'<a class="btn alt" href="#/hasil">Lihat pesan</a>':'<a class="btn alt" href="#/hasil">Lihat pesan (terkunci)</a>'}`}
+
+async function loginView(next){const n=await rpc('member_names');
+ m.innerHTML=card(`<h2>Verifikasi identitas</h2><label>Nama lengkap<select id="who">${n.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label><label>PIN pribadi (6 angka)<input id="pin" type="password" inputmode="numeric"></label><button id="go">Masuk</button>`);
+ $('go').onclick=async()=>{try{token=sessionStorage.t=(await rpc('login',{p_id:+$('who').value,p_pin:$('pin').value})).token;next()}catch(e){fail(e)}}}
+const out='<button class="alt" onclick="token=\'\';delete sessionStorage.t;route()">Keluar</button>';
+
+async function write(){
+ if(!info.form_open)return m.innerHTML=card('<h2>Pengisian sedang ditutup</h2>');
+ if(!token)return loginView(write);
+ let d;try{d=await rpc('my_form',{t:token})}catch(e){token='';delete sessionStorage.t;fail(e);return loginView(write)}
+ const need=d.recipients.filter(r=>!d.core||r.mine),done=need.filter(r=>r.status=='sent').length;
+ const item=r=>`<button class="alt" data-id="${r.id}">${r.status=='sent'?'✓ ':''}${esc(r.name)}${r.role?` <small>${esc(r.role)}</small>`:''}</button>`;
+ m.innerHTML=`<h2>Halo, ${esc(d.name)}</h2>`+card(`<b>${done} dari ${need.length} penerima telah selesai.</b><progress value="${done}" max="${need.length}"></progress>${done==need.length?'<p>Seluruh pesan wajibmu telah berhasil dikirim. Terima kasih.</p>':''}<div>${need.map(item).join('')}</div>`)
+ +(d.core?card(`<h3>Ide untuk pesan kolektif Tim Inti</h3><small>Apresiasi dan harapan untuk anggota lain. Admin akan merangkumnya.</small><div>${d.recipients.filter(r=>!r.mine).map(item).join('')}</div>`):'')+out;
+ m.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>editor(d,d.recipients.find(r=>r.id==b.dataset.id)))}
+
+function editor(d,r){
+ const fields=d.core&&!r.mine?F.slice(0,2):F, locked=r.status=='sent';
+ m.innerHTML=`<button class="alt" id="back">Daftar penerima</button><h2>${esc(r.name)}</h2><p>${esc(r.role||'')}</p>`+card(fields.map(([k,t,q,h])=>`<label>${t} — ${!d.core&&(k=='apresiasi'||k=='harapan')?'wajib':'opsional'}<small>${q} ${h}</small><textarea id="${k}" maxlength="3000" ${locked?'disabled':''}>${esc(r[k])}</textarea></label>`).join('')+(locked?'<p>Pesan ini sudah terkirim.</p>':'<p id="st" role="status"></p><button id="pv">Pratinjau</button>'));
+ const vals=()=>Object.fromEntries(F.map(([k])=>[k,$(k)?.value??'']));
+ let q=Promise.resolve();
+ const save=final=>{const v=vals();const p=q.then(()=>rpc('save_feedback',{t:token,rid:r.id,a:v.apresiasi,h:v.harapan,k:v.kesan,c:v.cerita,final}).then(()=>Object.assign(r,v,{status:final?'sent':'draft'})));q=p.catch(()=>{});return p};
+ $('back').onclick=async()=>{clearTimeout(timer);if(!locked&&$('pv'))await save(false).catch(fail);write()};
+ if(locked)return;
+ m.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>save(false).then(()=>{if($('st'))$('st').textContent='Draf tersimpan'}).catch(e=>{if($('st'))$('st').textContent='Draf gagal disimpan: '+e.message}),900)};
+ $('pv').onclick=()=>{clearTimeout(timer);const v=vals();
+  if(!d.core&&(!v.apresiasi.trim()||!v.harapan.trim()))return alert('Apresiasi dan Harapan wajib diisi.');
+  const form=m.querySelector('section');form.hidden=true;
+  const p=document.createElement('section');p.className='glass';p.innerHTML='<h3>Pratinjau</h3>'+fields.map(([k,t])=>`<b>${t}</b><p class="t">${esc(v[k]||'-')}</p>`).join('')+'<button id="send">Kirim pesan</button><button class="alt" id="ed">Ubah</button>';m.append(p);
+  $('ed').onclick=()=>{p.remove();form.hidden=false};
+  $('send').onclick=async e=>{if(!confirm('Kirim sekarang? Pesan tidak bisa diubah lagi.'))return;e.target.disabled=true;try{await save(true);alert('Pesan berhasil dikirim.');write()}catch(x){e.target.disabled=false;fail(x)}}}}
+
+async function results(){
+ if(!info.open){m.innerHTML=card('<h2>Some words are worth waiting for.</h2><p>Pesan-pesan yang ditujukan kepadamu sedang dipersiapkan. Silakan kembali ketika periode akses telah dibuka.</p><h3 id="cd"></h3>');
+  if(info.mode=='SCHEDULED'&&new Date(info.start)>new Date()){const tick=async()=>{let s=Math.floor((new Date(info.start)-new Date())/1000);if(s<=0){clearInterval(timer);info=await rpc('public_info');return results()}$('cd').textContent=`${s/86400|0} hari ${s%86400/3600|0} jam ${s%3600/60|0} menit ${s%60} detik`};tick();timer=setInterval(tick,1000)}return}
+ if(!token)return loginView(results);
+ let d;try{d=await rpc('my_letters',{t:token})}catch(e){token='';delete sessionStorage.t;fail(e);return loginView(results)}
+ const list=[...(d.collective?[{from:'TIM INTI OSIS SMP AL-CHASANAH',...d.collective}]:[]),...d.letters];
+ m.innerHTML=`<h1>Your Letters</h1><p>Every letter holds a little piece of someone’s thoughts.</p>`+(F.map(([k,t])=>{const a=list.filter(l=>l[k]?.trim());return a.length?`<h2>${t}</h2>`+a.map(l=>card(`<details><summary>Buka surat dari ${esc(l.from)}</summary><p class="t glass">${esc(l[k])}</p></details>`)).join(''):''}).join('')||card('Belum ada surat untukmu.'))+out}
+
+// ADMIN: buka lewat alamat-website/#/admin
+async function api(act='load',d={}){return rpc('admin_api',{t:adm,act,d})}
+async function admin(){
+ if(!adm){m.innerHTML=card('<h2>Admin</h2><label>Kode akses<input id="code" type="password"></label><button id="go">Masuk</button>');$('go').onclick=async()=>{try{adm=sessionStorage.a=(await rpc('admin_login',{code:$('code').value})).token;admin()}catch(e){fail(e)}};return}
+ try{draw(await api())}catch(e){adm='';delete sessionStorage.a;fail(e);admin()}}
+function draw(D){
+ const S=D.settings,M=Object.fromEntries(D.members.map(x=>[x.id,x]));
+ const need=s=>D.members.filter(r=>M[s].core?r.pj==s:r.core);
+ const sent=s=>need(s).filter(r=>D.feedback.some(f=>f.sender_id==s&&f.recipient_id==r.id&&f.status=='sent')).length;
+ const total=D.members.reduce((n,x)=>n+need(x.id).length,0),ok=D.members.reduce((n,x)=>n+sent(x.id),0);
+ const wib=v=>v?new Date(Date.parse(v)+252e5).toISOString().slice(0,16):'';
+ const sel=(id,o,v)=>`<select id="${id}">${o.map(([a,b])=>`<option value="${a}" ${String(a)==String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
+ const names=[['','Semua'],...D.members.map(x=>[x.id,x.name])],yn=[[true,'OPEN'],[false,'CLOSED']];
+ m.innerHTML=`<h2>Dashboard admin</h2>`
+ +card(`${D.members.length} anggota (7 Tim Inti, 33 reguler)<br>Formulir masuk: ${D.feedback.length}. Tugas selesai: ${ok} dari ${total}, belum: ${total-ok} (${Math.round(ok/total*100)}%)<progress value="${ok}" max="${total}"></progress>`)
+ +`<div class="no">`+card(`<h3>ACCESS CONTROL</h3><label>Website${sel('so',yn,S.site_open)}</label><label>Pengisian${sel('fo',yn,S.form_open)}</label><label>Lihat hasil${sel('rm',['LOCKED','SCHEDULED','OPEN'].map(x=>[x,x]),S.result_mode)}</label><label>Mulai (WIB, Asia/Jakarta)<input type="datetime-local" id="rs" value="${wib(S.result_start)}"></label><label>Berakhir (WIB)<input type="datetime-local" id="re" value="${wib(S.result_end)}"></label><label>Pengumuman<textarea id="an">${esc(S.announcement)}</textarea></label><button id="ss">Simpan pengaturan</button>`)
+ +card(`<h3>Anggota, PIN, dan progres</h3><input id="find" placeholder="Cari nama"><div class="scroll"><table id="mt">${D.members.map(x=>`<tr><td>${esc(x.name)}<small>${x.core?esc(x.role):'PJ: '+esc(M[x.pj]?.name)}</small></td><td>${x.pin}</td><td>${sent(x.id)}/${need(x.id).length}</td></tr>`).join('')}</table></div>`)
+ +card(`<h3>Pesan kolektif Tim Inti</h3>${sel('cr',D.members.filter(x=>!x.core).map(x=>[x.id,x.name]),'')}<div id="ideas"></div><label>Apresiasi<textarea id="ca"></textarea></label><label>Harapan<textarea id="ch"></textarea></label><button id="cs">Simpan</button>`)+`</div>`
+ +card(`<h3>Jawaban</h3><div class="no"><label>Pengirim${sel('fs',names,'')}</label><label>Penerima${sel('fr',names,'')}</label><label>Kategori${sel('fk',[['','Semua'],...F.map(f=>[f[0],f[1]])],'')}</label><button id="csv">Unduh CSV</button><button onclick="print()">Cetak / Simpan PDF</button></div><div id="list"></div>`);
+ const run=async(a,d)=>{try{draw(await api(a,d));alert('Tersimpan')}catch(e){fail(e)}};
+ const iso=id=>$(id).value?$(id).value+':00+07:00':null;
+ $('ss').onclick=()=>run('settings',{site_open:$('so').value,form_open:$('fo').value,mode:$('rm').value,start:iso('rs'),end:iso('re'),announcement:$('an').value});
+ $('find').oninput=e=>[...$('mt').rows].forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(e.target.value.toLowerCase()));
+ const col=()=>{const i=$('cr').value,c=D.collective.find(x=>x.recipient_id==i)||{};$('ca').value=c.apresiasi||'';$('ch').value=c.harapan||'';
+  $('ideas').innerHTML=D.feedback.filter(f=>f.recipient_id==i&&M[f.sender_id].core&&f.status=='sent').map(f=>`<p class="t"><b>${esc(M[f.sender_id].name)}</b>\n${esc(f.apresiasi)}\n${esc(f.harapan)}</p>`).join('')||'<p>Belum ada ide masuk.</p>'};
+ $('cr').onchange=col;col();
+ $('cs').onclick=()=>run('collective',{id:$('cr').value,apresiasi:$('ca').value,harapan:$('ch').value});
+ const rows=()=>D.feedback.filter(f=>(!$('fs').value||f.sender_id==$('fs').value)&&(!$('fr').value||f.recipient_id==$('fr').value)&&(!$('fk').value||f[$('fk').value]));
+ const cats=()=>F.filter(x=>!$('fk').value||x[0]==$('fk').value);
+ const show=()=>{$('list').innerHTML=rows().map(f=>`<details data-f="${f.id}"><summary>${esc(M[f.sender_id].name)} kepada ${esc(M[f.recipient_id].name)} (${f.status=='sent'?'terkirim '+new Date(f.submitted_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'draf'})</summary>${cats().map(([k,t])=>`<label>${t}<textarea data-k="${k}">${esc(f[k])}</textarea></label>`).join('')}<button class="no" data-a="edit">Simpan perubahan</button><button class="no alt" data-a="delete">Hapus</button></details>`).join('')||'<p>Belum ada jawaban.</p>';
+  $('list').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const el=b.closest('[data-f]'),f=D.feedback.find(x=>x.id==el.dataset.f),d={...f};el.querySelectorAll('[data-k]').forEach(t=>d[t.dataset.k]=t.value);if(confirm(b.dataset.a=='edit'?'Simpan perubahan?':'Hapus jawaban ini?'))run(b.dataset.a,d)})};
+ ['fs','fr','fk'].forEach(i=>$(i).onchange=show);show();
+ $('csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const t=[['Pengirim','Penerima',...cats().map(c=>c[1]),'Status','Waktu'],...rows().map(f=>[M[f.sender_id].name,M[f.recipient_id].name,...cats().map(c=>f[c[0]]),f.status,f.submitted_at])].map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='letters.csv';a.click()}}
+onbeforeprint=()=>document.querySelectorAll('details').forEach(d=>d.open=true);
+
+async function route(){clearTimeout(timer);clearInterval(timer);m.oninput=null;m.innerHTML='Memuat…';
+ try{const h=location.hash;if(h=='#/admin')return await admin();info=await rpc('public_info');
+  if(!info.site_open)return m.innerHTML=card('<h2>Website sedang ditutup sementara</h2>');
+  await(h=='#/tulis'?write():h=='#/hasil'?results():home())}
+ catch(e){m.innerHTML=card(`<h2>Belum dapat terhubung</h2><p>Periksa koneksi internet, lalu muat ulang halaman.</p><small>${esc(e.message)}</small>`)}}
+onhashchange=route;route();
+</script></body></html>
